@@ -1,4 +1,4 @@
-import { Controller, Post, Body, HttpException, HttpStatus } from '@nestjs/common';
+import { Controller, Post,Put, Body, HttpException, HttpStatus } from '@nestjs/common';
 import { FedexService } from './fedex.service';
 
 @Controller('fedex')
@@ -30,4 +30,19 @@ export class FedexController {
 
     return this.fedexService.createShipment(body);
   }
+
+  @Put('ship/cancel')
+  async cancelShipment(@Body() body: any) {
+    const { shipmentId } = body;
+
+    if (!shipmentId) {
+      throw new HttpException(
+        'Missing shipmentId',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    return this.fedexService.cancelShipment(shipmentId);
+  }
+
 }

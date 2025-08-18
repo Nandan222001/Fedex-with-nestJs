@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, HttpException, HttpStatus } from '@nestjs/common';
 import fetch from 'node-fetch';
 
 @Injectable()
@@ -193,6 +193,35 @@ export class FedexService {
   if (!response.ok) {
     console.error('FedEx Shipment Error:', raw);
     throw new Error('Shipment Failed: ' + raw);
+  }
+
+  return JSON.parse(raw);
+}
+async cancelShipment(shipmentId: string) {
+  const token = await this.getAccessToken();
+
+  const cancelRequest = {
+    accountNumber: { value: this.accountNumber },
+    trackingNumber: shipmentId, 
+  };
+
+  const response = await fetch(`${this.baseUrl}/ship/v1/shipments/cancel`, {
+    method: 'Put',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(cancelRequest),
+  });
+
+  const raw = await response.text();
+
+  if (!response.ok) {
+    console.error('FedEx Cancel Error:', raw);
+    throw new HttpException(
+      'Cancel Shipment Failed: ' + raw,
+      HttpStatus.BAD_REQUEST,
+    );
   }
 
   return JSON.parse(raw);
