@@ -115,61 +115,67 @@ export class FedexService {
   async createShipment(body: any) {
   const token = await this.getAccessToken();
 
-const shipmentRequest = {
-  labelResponseOptions: 'LABEL',
-  requestedShipment: {
-    shipper: {
-      contact: {
-        personName: 'Sender Name',
-        phoneNumber: '1234567890',
-      },
-      address: {
-        streetLines: ['123 Sender St'],
-        city: 'New York',
-        stateOrProvinceCode: 'NY',
-        postalCode: '10001',
-        countryCode: 'US',
-      },
-    },
-    recipients: [ 
-      {
+  const shipmentRequest = {
+    accountNumber: { value: this.accountNumber },
+    labelResponseOptions: 'LABEL',
+    requestedShipment: {
+      shipper: {
         contact: {
-          personName: body.recipientName || 'Recipient',
-          phoneNumber: body.recipientPhone || '0987654321',
+          personName: 'Sender Name',
+          phoneNumber: '1234567890',
         },
         address: {
-          streetLines: ['456 Receiver St'],
-          city: 'Los Angeles',
-          stateOrProvinceCode: 'CA',
-          postalCode: body.destinationPostalCode,
+          streetLines: ['123 Sender St'],
+          city: 'New York',
+          stateOrProvinceCode: 'NY',
+          postalCode: '10001',
           countryCode: 'US',
         },
-      }
-    ],
-    pickupType: 'USE_SCHEDULED_PICKUP', // Valid enum value
-    shippingChargesPayment: {
-      paymentType: 'SENDER',
-      payor: {
-        responsibleParty: {
-          accountNumber: { value: this.accountNumber },
-          contact: null,
-          address: { countryCode: 'US' }
-        }
-      }
-    },
-    packages: [
-      {
-        weight: {
-          units: 'LB',
-          value: body.weight,
+      },
+      labelSpecification: {
+        imageType: 'PDF',
+        labelStockType: 'PAPER_85X11_TOP_HALF_LABEL',
+      },
+      recipients: [
+        {
+          contact: {
+            personName: body.recipientName || 'Recipient',
+            phoneNumber: body.recipientPhone || '0987654321',
+          },
+          address: {
+            streetLines: ['456 Receiver St'],
+            city: 'Los Angeles',
+            stateOrProvinceCode: 'CA',
+            postalCode: body.destinationPostalCode,
+            countryCode: 'US',
+          },
+        },
+      ],
+      pickupType: 'USE_SCHEDULED_PICKUP',
+      shippingChargesPayment: {
+        paymentType: 'SENDER',
+        payor: {
+          responsibleParty: {
+            accountNumber: { value: this.accountNumber },
+            address: { countryCode: 'US' },
+          },
         },
       },
-    ],
-    serviceType: 'FEDEX_GROUND',
-    packagingType: 'YOUR_PACKAGING',
-  },
-};
-
+      serviceType: 'FEDEX_GROUND',
+      packagingType: 'YOUR_PACKAGING',
+      requestedPackageLineItems: [ // <-- corrected!
+        {
+          sequenceNumber: 1,
+          weight: {
+            units: 'LB',
+            value: body.weight,
+          },
+        },
+      ],
+    },
+  };
+  
+  
 
 
   const response = await fetch(`${this.baseUrl}/ship/v1/shipments`, {
@@ -180,6 +186,7 @@ const shipmentRequest = {
     },
     body: JSON.stringify(shipmentRequest),
   });
+  console.log("Nandna Response :- ",response);
 
   const raw = await response.text();
 
