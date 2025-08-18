@@ -179,7 +179,7 @@ Creates a shipment with recipient details.
 
 **Endpoint:** `/fedex/cancel`
 
-**Method:** `POST`
+**Method:** `PUT`
 
 **Description:**  
 Cancels an existing shipment.
