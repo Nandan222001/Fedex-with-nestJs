@@ -46,37 +46,53 @@ export class FedexService {
 
   async getRate(destinationPostalCode: string, weight: number) {
     const token = await this.getAccessToken();
-
+    console.log("Nandan Singh");
     const rateRequest = {
-    accountNumber: { value: this.accountNumber },
-    requestedShipment: {
-        dropOffType: 'REGULAR_PICKUP', // 'DROP_BOX' or 'BUSINESS_SERVICE_CENTER' are also valid for some use cases
-        packagingType: 'YOUR_PACKAGING',
+      accountNumber: {
+        value: process.env.FEDEX_ACCOUNT_NUMBER,
+      },
+      requestedShipment: {
+        dropoffType: "REGULAR_PICKUP",
+        serviceType: "FEDEX_GROUND",
+        packagingType: "YOUR_PACKAGING",
         shipper: {
-        address: {
-            postalCode: '10001',
-            countryCode: 'US',
+          address: {
+            streetLines: ["10 FedEx Parkway"],
+            city: "Memphis",
+            stateOrProvinceCode: "TN",
+            postalCode: "38116",
+            countryCode: "US",
+          },
         },
+        recipient: {
+          address: {
+            streetLines: ["123 Main Street"],
+            city: "New York",
+            stateOrProvinceCode: "NY",
+            postalCode: "10001",
+            countryCode: "US",
+            residential: false,
+          },
         },
-        recipients: [
-        {
-            address: {
-            postalCode: destinationPostalCode,
-            countryCode: 'US',
-            },
-        }
-        ],
-        rateRequestType: ['LIST', 'ACCOUNT'],
+        pickupType: "USE_SCHEDULED_PICKUP",
+        rateRequestType: ["ACCOUNT", "LIST"],
         requestedPackageLineItems: [
-        {
+          {
             weight: {
-            units: 'LB',
-            value: weight,
+              units: "LB",
+              value: 2.0,
             },
-        },
+            dimensions: {
+              length: 10,
+              width: 5,
+              height: 5,
+              units: "IN",
+            },
+          },
         ],
-    },
+      },
     };
+    
 
 
     const response = await fetch(`${this.baseUrl}/rate/v1/rates/quotes`, {
