@@ -116,3 +116,85 @@ If you find my projects helpful or interesting, consider supporting me!
 
 ---
 
+## 📦 FedEx API Documentation
+
+### 1. Rate API
+
+**Endpoint:** `/fedex/rate`
+
+**Method:** `POST`
+
+**Description:**  
+Calculates shipping rates based on destination and package weight.
+
+**Request Payload:**
+```json
+{
+  "destinationPostalCode": "90001",
+  "weight": 2
+}
+```
+
+**Response Example:**
+```json
+{
+  "rate": 15.50,
+  "currency": "USD",
+  "estimatedDelivery": "2024-06-15"
+}
+```
+
+---
+
+### 2. Ship Create API
+
+**Endpoint:** `/fedex/ship`
+
+**Method:** `POST`
+
+**Description:**  
+Creates a shipment with recipient details.
+
+**Request Payload:**
+```json
+{
+  "destinationPostalCode": "90001",
+  "weight": 2,
+  "recipientName": "John Doe",
+  "recipientPhone": "9999999999"
+}
+```
+
+**Response Example:**
+```json
+{
+  "shipmentId": "794901174513",
+  "status": "created"
+}
+```
+
+---
+
+### 3. Cancel Ship API
+
+**Endpoint:** `/fedex/cancel`
+
+**Method:** `POST`
+
+**Description:**  
+Cancels an existing shipment.
+
+**Request Payload:**
+```json
+{
+  "shipmentId": "794901174513"
+}
+```
+
+**Response Example:**
+```json
+{
+  "shipmentId": "794901174513",
+  "status": "cancelled"
+}
+```
